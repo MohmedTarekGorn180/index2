@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي الأسماء الموصولة | الإصدار الأسطوري V3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================================
+           1. إعدادات المتغيرات والألوان (Design System)
+           ============================================================ */
+        :root {
+            /* الألوان الأساسية */
+            --primary: #0d9488;
+            --primary-light: #14b8a6;
+            --primary-dark: #0f766e;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            
+            /* ألوان الخلفية (الوضع الفاتح) */
+            --bg-body: #f0fdfa;
+            --bg-panel: rgba(255, 255, 255, 0.85);
+            --bg-card: #ffffff;
+            --bg-bank: rgba(255, 255, 255, 0.6);
+            
+            /* النصوص */
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            
+            /* الحدود والظلال */
+            --border-color: #cbd5e1;
+            --border-light: #e2e8f0;
+            --glass-border: rgba(255, 255, 255, 0.95);
+            
+            --shadow-soft: 0 10px 40px -10px rgba(13, 148, 136, 0.2);
+            --shadow-3d: 0 6px 0 #cbd5e1, 0 10px 15px -5px rgba(0,0,0,0.05);
+            
+            /* حالات اللعبة */
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            
+            /* القياسات */
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            --radius-full: 9999px;
+        }
+
+        /* الوضع الليلي (Dark Mode) */
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-panel: rgba(30, 41, 59, 0.85);
+            --bg-card: #1e293b;
+            --bg-bank: rgba(30, 41, 59, 0.6);
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --border-color: #334155;
+            --border-light: #1e293b;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            
+            --shadow-3d: 0 6px 0 #0f172a, 0 10px 15px -5px rgba(0,0,0,0.3);
+        }
+
+        /* ============================================================
+           2. التنسيقات الأساسية (Resets & Base)
+           ============================================================ */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Tajawal', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow: hidden;
+            position: relative;
+            transition: background-color 0.3s ease;
+        }
+
+        /* ============================================================
+           3. الخلفية المتحركة (Animated Background)
+           ============================================================ */
+        .bg-blob {
+            position: absolute; 
+            border-radius: 50%; 
+            filter: blur(100px); 
+            z-index: -1;
+            opacity: 0.5; 
+            animation: floatBlob 20s infinite alternate ease-in-out;
+            transition: background 0.5s ease;
+        }
+        .blob-1 { width: 50vw; height: 50vw; background: #99f6e4; top: -10%; left: -10%; }
+        .blob-2 { width: 60vw; height: 60vw; background: #fde68a; bottom: -20%; right: -10%; animation-delay: -5s; }
+        .blob-3 { width: 40vw; height: 40vw; background: #bfdbfe; top: 40%; left: 30%; animation-delay: -10s; }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(80px, -80px) scale(1.2); }
+        }
+
+        /* ============================================================
+           4. الحاوية الرئيسية (Main Layout)
+           ============================================================ */
+        .app-container {
+            width: 100%; 
+            max-width: 1000px; 
+            padding: 15px; 
+            z-index: 10;
+            position: relative;
+        }
+
+        .glass-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 700px;
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+
+        /* شريط التوهج العلوي */
+        .glass-panel::before {
+            content: ''; 
+            position: absolute; 
+            top: 0; left: 0; right: 0; 
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));
+            background-size: 200% 100%; 
+            animation: gradientMove 3s linear infinite;
+        }
+
+        @keyframes gradientMove { 
+            0% { background-position: 0% 0%; } 
+            100% { background-position: 200% 0%; } 
+        }
+
+        /* ============================================================
+           5. الشاشات (Screens & Views)
+           ============================================================ */
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeSlideIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+        }
+        .screen.active { display: flex; }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================================
+           6. شاشة القائمة الرئيسية (Main Menu)
+           ============================================================ */
+        .menu-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+            gap: 30px;
+        }
+
+        .game-logo {
+            font-size: 80px;
+            animation: floaty 3s infinite ease-in-out;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.1));
+        }
+
+        @keyframes floaty { 
+            0%, 100% { transform: translateY(0) rotate(-5deg); } 
+            50% { transform: translateY(-20px) rotate(5deg); } 
+        }
+
+        .game-title {
+            font-size: 42px;
+            font-weight: 900;
+            color: var(--primary-dark);
+            text-shadow: 0 4px 10px rgba(13, 148, 136, 0.2);
+            margin-bottom: 10px;
+        }
+
+        .game-subtitle {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        /* أزرار القائمة */
+        .btn-menu {
+            width: 280px;
+            padding: 18px;
+            font-size: 22px;
+            font-weight: 900;
+            border-radius: var(--radius-full);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .btn-menu-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 8px 0 var(--primary-dark), 0 15px 20px rgba(13, 148, 136, 0.3);
+        }
+
+        .btn-menu-primary:hover { transform: translateY(4px); box-shadow: 0 4px 0 var(--primary-dark), 0 10px 15px rgba(13, 148, 136, 0.2); }
+        .btn-menu-primary:active { transform: translateY(8px); box-shadow: 0 0 0 var(--primary-dark); }
+
+        .btn-menu-secondary {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            box-shadow: 0 8px 0 var(--border-color);
+        }
+
+        .btn-menu-secondary:hover { transform: translateY(4px); box-shadow: 0 4px 0 var(--border-color); }
+        .btn-menu-secondary:active { transform: translateY(8px); box-shadow: 0 0 0 var(--border-color); }
+
+        /* ============================================================
+           7. شريط الحالة (HUD)
+           ============================================================ */
+        .hud { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 15px; 
+        }
+        
+        .hud-left, .hud-right { display: flex; align-items: center; gap: 15px; }
+
+        .lives { display: flex; gap: 8px; font-size: 28px; }
+        .heart { filter: drop-shadow(0 4px 6px rgba(239, 68, 68, 0.4)); transition: all 0.3s; }
+        .heart.lost { filter: grayscale(1) opacity(0.2); transform: scale(0.7); }
+        
+        .score-board, .timer-board {
+            background: var(--bg-card); 
+            padding: 8px 24px; 
+            border-radius: var(--radius-full);
+            font-weight: 900; 
+            font-size: 22px; 
+            color: var(--primary-dark);
+            box-shadow: inset 0 -4px 0 var(--border-color), 0 6px 10px rgba(0,0,0,0.05);
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+        }
+
+        .timer-board.danger { color: var(--error); animation: pulse 1s infinite alternate; }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+        /* شريط التقدم */
+        .progress-container {
+            width: 100%; 
+            height: 12px; 
+            background: var(--border-light); 
+            border-radius: var(--radius-full);
+            margin-bottom: 20px; 
+            overflow: hidden; 
+        }
+        .progress-bar {
+            height: 100%; 
+            width: 0%; 
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: var(--radius-full); 
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ============================================================
+           8. أزرار التحكم العلوية (Toolbar)
+           ============================================================ */
+        .toolbar { 
+            display: flex; 
+            justify-content: center; 
+            gap: 12px; 
+            flex-wrap: wrap; 
+            margin-bottom: 25px; 
+        }
+        
+        .tool-btn {
+            background: var(--bg-card); 
+            border: 2px solid var(--border-color); 
+            padding: 10px 20px;
+            border-radius: var(--radius-full); 
+            font-weight: 800; 
+            font-size: 15px;
+            color: var(--text-main); 
+            cursor: pointer; 
+            box-shadow: 0 4px 0 var(--border-color);
+            transition: all 0.1s; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+        }
+
+        .tool-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(2px); box-shadow: 0 2px 0 var(--border-color); }
+        .tool-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border-color); }
+        
+        .tool-btn.hint { 
+            color: var(--accent); 
+            border-color: var(--accent-light); 
+            box-shadow: 0 4px 0 var(--accent-light); 
+        }
+
+        /* ============================================================
+           9. منطقة اللعب (Game Board)
+           ============================================================ */
+        .sentences-area { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            margin-bottom: 30px; 
+            flex: 1;
+        }
+
+        .sentence-card {
+            background: var(--bg-card); 
+            border: 3px solid var(--border-light); 
+            border-radius: var(--radius-lg);
+            padding: 16px 20px; 
+            font-size: 22px; 
+            font-weight: 800; 
+            color: var(--text-main);
+            display: flex; 
+            align-items: center; 
+            gap: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .sentence-card.matched {
+            border-color: #86efac; 
+            background: rgba(16, 185, 129, 0.1);
+            transform: scale(0.98);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .sentence-image {
+            font-size: 45px;
+            background: var(--bg-body); 
+            width: 70px; height: 70px;
+            display: flex; justify-content: center; align-items: center;
+            border-radius: 16px; border: 2px solid var(--border-light);
+            flex-shrink: 0;
+        }
+
+        .sentence-text { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; line-height: 1.6; }
+
+        /* المربع المنقط (Drop Zone) */
+        .drop-zone {
+            display: inline-flex; 
+            justify-content: center; 
+            align-items: center;
+            min-width: 120px; 
+            height: 55px; 
+            padding: 0 15px;
+            border: 3px dashed var(--border-color); 
+            border-radius: 14px; 
+            background: var(--bg-body);
+            color: var(--text-muted); 
+            font-size: 22px; 
+            font-weight: 900;
+            transition: all 0.2s; 
+            position: relative;
+        }
+
+        .drop-zone.drag-over {
+            border-color: var(--primary); 
+            background: rgba(20, 184, 166, 0.1);
+            transform: scale(1.1); 
+            box-shadow: 0 0 25px rgba(13, 148, 136, 0.4);
+            border-style: solid;
+        }
+
+        .drop-zone.filled {
+            border-style: solid; 
+            border-color: var(--success);
+            background: var(--bg-card); 
+            color: var(--success); 
+            animation: popIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+        }
+
+        .drop-zone.wrong {
+            border-color: var(--error); 
+            background: rgba(239, 68, 68, 0.1); 
+            color: var(--error);
+            animation: shakeError 0.4s ease;
+        }
+
+        /* ============================================================
+           10. بنك الكلمات (Word Bank)
+           ============================================================ */
+        .word-bank {
+            display: flex; 
+            justify-content: center; 
+            flex-wrap: wrap; 
+            gap: 15px;
+            background: var(--bg-bank); 
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg); 
+            padding: 25px; 
+            min-height: 120px;
+            margin-top: auto; 
+        }
+
+        .word-chip {
+            background: var(--bg-card); 
+            border: 2px solid var(--border-color);
+            border-radius: 14px; 
+            padding: 12px 30px;
+            font-size: 26px; 
+            font-weight: 900; 
+            color: var(--primary-dark);
+            box-shadow: 0 6px 0 var(--border-color); 
+            cursor: grab;
+            transition: all 0.2s; 
+            animation: floatChip 3s infinite ease-in-out alternate;
+            touch-action: none; /* مهم جداً للموبايل عشان السحب */
+        }
+
+        [data-theme="dark"] .word-chip { color: var(--primary-light); }
+
+        @keyframes floatChip { 0% { transform: translateY(0); } 100% { transform: translateY(-8px); } }
+
+        .word-chip:hover { transform: translateY(-6px) scale(1.05) !important; border-color: var(--primary); box-shadow: 0 10px 0 var(--border-color); animation: none; }
+        .word-chip.used { opacity: 0; pointer-events: none; transform: scale(0) !important; }
+
+        /* ============================================================
+           11. المودالات (Modals)
+           ============================================================ */
+        .modal {
+            position: fixed; 
+            inset: 0; 
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            z-index: 2000; 
+            opacity: 0; 
+            pointer-events: none; 
+            transition: all 0.3s;
+        }
+        .modal.active { opacity: 1; pointer-events: auto; }
+
+        .modal-content {
+            background: var(--bg-card); 
+            border-radius: var(--radius-xl); 
+            padding: 40px 30px;
+            max-width: 500px; 
+            width: 90%; 
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3); 
+            transform: scale(0.8) translateY(30px);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+            border: 2px solid var(--border-light);
+        }
+        .modal.active .modal-content { transform: scale(1) translateY(0); }
+
+        .modal-icon { font-size: 80px; margin-bottom: 15px; animation: floaty 2s infinite; }
+        .modal-content h2 { font-size: 32px; font-weight: 900; color: var(--primary-dark); margin-bottom: 15px; }
+        
+        .instructions-list { 
+            text-align: right; 
+            margin: 20px 0; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+        }
+        .instructions-list li {
+            font-size: 16px; 
+            font-weight: 700; 
+            color: var(--text-muted);
+            display: flex; 
+            align-items: center; 
+            gap: 12px;
+            background: var(--bg-body); 
+            padding: 14px 16px; 
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+        }
+        .instructions-list li span { font-size: 26px; }
+        
+        .btn-primary {
+            background: var(--primary); 
+            color: #fff; 
+            border: none; 
+            padding: 16px 30px;
+            font-size: 20px; 
+            font-weight: 900; 
+            border-radius: var(--radius-full);
+            cursor: pointer; 
+            box-shadow: 0 6px 0 var(--primary-dark); 
+            transition: all 0.1s; 
+            width: 100%;
+        }
+        .btn-primary:hover { transform: translateY(3px); box-shadow: 0 3px 0 var(--primary-dark); }
+        .btn-primary:active { transform: translateY(6px); box-shadow: 0 0 0 var(--primary-dark); }
+
+        /* ============================================================
+           12. تأثيرات إضافية (Juice)
+           ============================================================ */
+        .flash-screen { 
+            position: fixed; inset: 0; background: #fff; z-index: 999; 
+            opacity: 0; pointer-events: none; transition: opacity 0.1s; 
+        }
+        .flash-screen.active { opacity: 0.3; }
+
+        .reinforcement {
+            position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
+            font-size: 60px; font-weight: 900; color: var(--success); 
+            text-shadow: 0 10px 20px rgba(16, 185, 129, 0.5), 0 0 40px #fff;
+            z-index: 1000; pointer-events: none; opacity: 0;
+            animation: reinforcePop 1.5s cubic-bezier(0.2, 0.9, 0.3, 1.5) forwards; 
+            text-align: center; white-space: nowrap;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        @keyframes reinforcePop { 
+            0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } 
+            30% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } 
+            60% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 
+            100% { transform: translate(-50%, -150%) scale(1); opacity: 0; } 
+        }
+
+        .combo-text { font-size: 30px; color: var(--accent); margin-top: -10px; }
+
+        #particleCanvas {
+            position: fixed; inset: 0; pointer-events: none; z-index: 998;
+        }
+
+        @keyframes popIn { from{ transform:scale(0.5); opacity:0; } to{ transform:scale(1); opacity:1; } }
+        @keyframes shakeError { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-12px); } 40%, 80% { transform: translateX(12px); } }
+        
+        /* ============================================================
+           13. الموبايل (Responsive)
+           ============================================================ */
+        @media (max-width: 650px) {
+            .glass-panel { padding: 20px 15px; }
+            .sentence-card { font-size: 18px; padding: 12px; gap: 10px; }
+            .sentence-image { width: 50px; height: 50px; font-size: 30px; }
+            .drop-zone { min-width: 80px; height: 40px; font-size: 18px; }
+            .word-chip { font-size: 20px; padding: 10px 20px; }
+            .tool-btn { padding: 8px 14px; font-size: 14px; }
+            .hud-left, .hud-right { gap: 10px; }
+            .score-board, .timer-board { font-size: 18px; padding: 6px 15px; }
+            .game-title { font-size: 32px; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <!-- شاشة الوميض -->
+    <div class="flash-screen" id="flashScreen"></div>
+    
+    <!-- Canvas للجزيئات -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- الخلفية -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <div class="app-container">
+        <div class="glass-panel" id="mainPanel">
+            
+            <!-- ==================== 1. القائمة الرئيسية ==================== -->
+            <div class="screen active" id="screen-menu">
+                <div class="menu-content">
+                    <div class="game-logo">🎓</div>
+                    <h1 class="game-title">تحدي الأسماء الموصولة</h1>
+                    <p class="game-subtitle">هل أنت مستعد لإتقان قواعد اللغة العربية؟</p>
+                    
+                    <button class="btn-menu btn-menu-primary" onclick="startGame()">
+                        <span>🚀</span> ابدأ التحدي
+                    </button>
+                    <button class="btn-menu btn-menu-secondary" onclick="toggleTheme()">
+                        <span id="theme-icon">🌙</span> <span id="theme-text">الوضع الليلي</span>
+                    </button>
+                    <button class="btn-menu btn-menu-secondary" onclick="showModal('instructionsModal')">
+                        <span>📚</span> كيف ألعب؟
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== 2. شاشة اللعب ==================== -->
+            <div class="screen" id="screen-game">
+                <!-- شريط الحالة -->
+                <div class="hud">
+                    <div class="hud-left">
+                        <div class="lives" id="livesContainer">
+                            <span class="heart">❤️</span>
+                            <span class="heart">❤️</span>
+                            <span class="heart">❤️</span>
+                        </div>
+                        <div class="score-board">
+                            <span>🏆</span> <span id="scoreDisplay">0</span>
+                        </div>
+                    </div>
+                    <div class="hud-right">
+                        <div class="timer-board" id="timerBoard">
+                            <span>⏱️</span> <span id="timerDisplay">60</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شريط التقدم -->
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+
+                <!-- أزرار المساعدة -->
+                <div class="toolbar">
+                    <button class="tool-btn hint" onclick="useHint()">💡 تلميح (-10)</button>
+                    <button class="tool-btn" onclick="toggleSound(this)">🔊 الصوت</button>
+                    <button class="tool-btn" onclick="exitGame()">🚪 خروج</button>
+                </div>
+
+                <!-- الجمل -->
+                <div class="sentences-area" id="sentencesArea">
+                    <!-- JS يضيف البطاقات هنا -->
+                </div>
+
+                <!-- بنك الكلمات -->
+                <div class="word-bank" id="wordBank">
+                    <!-- JS يضيف الكلمات هنا -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================== المودالات (Modals) ==================== -->
+
+    <!-- مودال التعليمات -->
+    <div class="modal active" id="instructionsModal">
+        <div class="modal-content">
+            <div class="modal-icon">📚</div>
+            <h2>كيف تلعب التحدي؟</h2>
+            <ul class="instructions-list">
+                <li><span>👆</span> <b>بالكمبيوتر:</b> اسحب الكلمة بالماوس وضعها في الفراغ المناسب.</li>
+                <li><span>📱</span> <b>بالموبايل:</b> اضغط على الكلمة لتحديدها، ثم اضغط على الفراغ.</li>
+                <li><span>⏱️</span> <b>الوقت:</b> لديك 60 ثانية لإنهاء كل الأسئلة!</li>
+                <li><span>🔥</span> <b>الكومبو:</b> إجابات صحيحة متتالية تضاعف نقاطك.</li>
+                <li><span>💡</span> <b>تلميح:</b> يضيء إجابة صحيحة (يخصم 10 نقاط).</li>
+            </ul>
+            <button class="btn-primary" onclick="closeModal('instructionsModal')">فهمت، هيا بنا! 🚀</button>
+        </div>
+    </div>
+
+    <!-- مودال الفوز -->
+    <div class="modal" id="winModal">
+        <div class="modal-content">
+            <div class="modal-icon">🏆</div>
+            <h2>أنت بطل أسطوري!</h2>
+            <p style="font-size:18px; font-weight:700; color:var(--text-muted); margin-bottom:20px;">لقد ربطت جميع الأسماء الموصولة بنجاح.</p>
+            <div style="font-size: 32px; font-weight: 900; color: var(--accent); margin-bottom: 20px;" id="finalScoreDisplay"></div>
+            <button class="btn-primary" onclick="exitGame()">العودة للقائمة الرئيسية 🏠</button>
+        </div>
+    </div>
+
+    <!-- مودال الخسارة -->
+    <div class="modal" id="loseModal">
+        <div class="modal-content">
+            <div class="modal-icon">💔</div>
+            <h2>انتهت المحاولات!</h2>
+            <p style="font-size:18px; font-weight:700; color:var(--text-muted); margin-bottom:20px;">إما انتهى الوقت أو خسرت كل القلوب.</p>
+            <button class="btn-primary" onclick="startGame()">إعادة المحاولة 🔄</button>
+            <button class="btn-menu btn-menu-secondary" style="width:100%; margin-top:15px; padding:12px; font-size:16px;" onclick="exitGame()">الخروج للقائمة</button>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================
+           البيانات (Data)
+           ============================================================ */
+        const gameData = [
+            { id: '1', image: '🧑‍🎓', text1: 'الطالب', text2: 'يجتهد في دروسه ناجح.', answer: 'الذي' },
+            { id: '2', image: '📖', text1: 'قرأت القصة', text2: 'أعجبتني.', answer: 'التي' },
+            { id: '3', image: '⚽', text1: 'فاز اللاعبون', text2: 'تدربوا بجد.', answer: 'الذين' },
+            { id: '4', image: '👩‍🎓', text1: 'جاءت الفتيات', text2: 'نجحن في الاختبار.', answer: 'اللاتي' },
+            { id: '5', image: '🏠', text1: 'هذا هو البيت', text2: 'سكنته.', answer: 'الذي' },
+            { id: '6', image: '🌳', text1: 'أحب الشجرة', text2: 'أمام منزلي.', answer: 'التي' }
+        ];
+
+        const wordsPool = ['الذي', 'التي', 'الذين', 'اللاتي'];
+
+        /* ============================================================
+           حالة اللعبة (Game State)
+           ============================================================ */
+        let score = 0;
+        let lives = 3;
+        let matchedCount = 0;
+        let combo = 0;
+        let selectedWordChip = null;
+        let isProcessing = false;
+        let soundOn = true;
+        let timerInterval = null;
+        let timeLeft = 60;
+        let currentGameData = [];
+        let highScore = localStorage.getItem('aqdarHighScore') || 0;
+
+        /* ============================================================
+           عناصر DOM (DOM Elements)
+           ============================================================ */
+        const screenMenu = document.getElementById('screen-menu');
+        const screenGame = document.getElementById('screen-game');
+        const sentencesArea = document.getElementById('sentencesArea');
+        const wordBank = document.getElementById('wordBank');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const livesContainer = document.getElementById('livesContainer');
+        const progressBar = document.getElementById('progressBar');
+        const flashScreen = document.getElementById('flashScreen');
+        const particleCanvas = document.getElementById('particleCanvas');
+        const ctx = particleCanvas.getContext('2d');
+
+        /* ============================================================
+           محرك الجزيئات (Canvas Particle Engine)
+           ============================================================ */
+        let particles = [];
+        let animationFrameId;
+
+        function resizeCanvas() {
+            particleCanvas.width = window.innerWidth;
+            particleCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.size = Math.random() * 8 + 4;
+                this.speedX = (Math.random() - 0.5) * 15;
+                this.speedY = (Math.random() - 0.5) * 15;
+                this.gravity = 0.5;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.02 + 0.015;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.speedY += this.gravity;
+                this.alpha -= this.decay;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createExplosion(x, y, color) {
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+            if (!animationFrameId) {
+                animateParticles();
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(animateParticles);
+            } else {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+        }
+
+        /* ============================================================
+           الأصوات (Web Audio API)
+           ============================================================ */
+        let audioCtx = null;
+        function playSound(type) {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'pick') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'win') {
+                    [523, 659, 784, 1046].forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.type = 'triangle';
+                        o.frequency.value = freq;
+                        g.gain.setValueAtTime(0.1, audioCtx.currentTime + i * 0.1);
+                        g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.1 + 0.4);
+                        o.start(audioCtx.currentTime + i * 0.1);
+                        o.stop(audioCtx.currentTime + i * 0.1 + 0.4);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        /* ============================================================
+           إدارة الشاشات (Screen Management)
+           ============================================================ */
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            if (screenName === 'menu') screenMenu.classList.add('active');
+            if (screenName === 'game') screenGame.classList.add('active');
+        }
+
+        function startGame() {
+            // إخفاء المودالات
+            closeModal('winModal');
+            closeModal('loseModal');
+            
+            // إعادة تعيين الحالة
+            score = 0;
+            lives = 3;
+            matchedCount = 0;
+            combo = 0;
+            timeLeft = 60;
+            isProcessing = false;
+            selectedWordChip = null;
+            particles = [];
+            
+            // خلط البيانات
+            currentGameData = [...gameData].sort(() => Math.random() - 0.5).slice(0, 4); // 4 أسئلة عشوائية
+
+            updateHUD();
+            showScreen('game');
+            
+            // بناء اللوحة
+            buildBoard();
+            
+            // بدء المؤقت
+            startTimer();
+        }
+
+        function exitGame() {
+            clearInterval(timerInterval);
+            closeModal('winModal');
+            closeModal('loseModal');
+            showScreen('menu');
+        }
+
+        /* ============================================================
+           بناء لوحة اللعب (Build Board)
+           ============================================================ */
+        function buildBoard() {
+            // 1. بناء الجمل
+            sentencesArea.innerHTML = '';
+            currentGameData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'sentence-card';
+                div.dataset.id = item.id;
+                div.dataset.answer = item.answer;
+                div.innerHTML = `
+                    <div class="sentence-image">${item.image}</div>
+                    <div class="sentence-text">
+                        <span>${item.text1}</span>
+                        <div class="drop-zone" data-id="${item.id}">......</div>
+                        <span>${item.text2}</span>
+                    </div>
+                `;
+                sentencesArea.appendChild(div);
+            });
+
+            // 2. بناء بنك الكلمات
+            wordBank.innerHTML = '';
+            const shuffledWords = [...wordsPool].sort(() => Math.random() - 0.5);
+            
+            shuffledWords.forEach((word, index) => {
+                const chip = document.createElement('div');
+                chip.className = 'word-chip';
+                chip.textContent = word;
+                chip.dataset.word = word;
+                chip.style.animationDelay = `${index * 0.3}s`;
+                
+                // أحداث السحب المخصصة
+                chip.addEventListener('pointerdown', handlePointerDown);
+                
+                // دعم الموبايل بالضغط
+                chip.addEventListener('click', () => {
+                    if (isProcessing || chip.classList.contains('used')) return;
+                    playSound('pick');
+                    if (selectedWordChip) selectedWordChip.style.borderColor = 'var(--border-color)';
+                    selectedWordChip = chip;
+                    chip.style.borderColor = 'var(--accent)';
+                });
+
+                wordBank.appendChild(chip);
+            });
+
+            // 3. تفعيل المربعات
+            setupDropZones();
+        }
+
+        /* ============================================================
+           السحب المخصص (Custom Pointer-Based Drag & Drop)
+           ============================================================ */
+        let dragElement = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let originalParent = null;
+
+        function handlePointerDown(e) {
+            if (isProcessing || this.classList.contains('used')) return;
+            
+            dragElement = this;
+            originalParent = this.parentNode;
+            dragOffsetX = e.clientX - this.getBoundingClientRect().left;
+            dragOffsetY = e.clientY - this.getBoundingClientRect().top;
+            
+            // تحويل العنصر ليكون عائم (Fixed)
+            const rect = this.getBoundingClientRect();
+            this.style.width = rect.width + 'px';
+            this.style.height = rect.height + 'px';
+            this.style.position = 'fixed';
+            this.style.left = rect.left + 'px';
+            this.style.top = rect.top + 'px';
+            this.style.zIndex = '9999';
+            this.style.cursor = 'grabbing';
+            this.style.animation = 'none';
+            
+            document.body.appendChild(this);
+            
+            document.addEventListener('pointermove', handlePointerMove);
+            document.addEventListener('pointerup', handlePointerUp);
+            
+            playSound('pick');
+        }
+
+        function handlePointerMove(e) {
+            if (!dragElement) return;
+            
+            let newX = e.clientX - dragOffsetX;
+            let newY = e.clientY - dragOffsetY;
+            
+            dragElement.style.left = newX + 'px';
+            dragElement.style.top = newY + 'px';
+            
+            // التحقق من المربعات
+            const dropZones = document.querySelectorAll('.drop-zone:not(.filled)');
+            dropZones.forEach(zone => {
+                const zRect = zone.getBoundingClientRect();
+                if (
+                    e.clientX > zRect.left && e.clientX < zRect.right &&
+                    e.clientY > zRect.top && e.clientY < zRect.bottom
+                ) {
+                    zone.classList.add('drag-over');
+                } else {
+                    zone.classList.remove('drag-over');
+                }
+            });
+        }
+
+        function handlePointerUp(e) {
+            if (!dragElement) return;
+            
+            document.removeEventListener('pointermove', handlePointerMove);
+            document.removeEventListener('pointerup', handlePointerUp);
+            
+            // إعادة تعيين
+            dragElement.style.position = 'static';
+            dragElement.style.left = 'auto';
+            dragElement.style.top = 'auto';
+            dragElement.style.cursor = 'grab';
+            dragElement.style.width = 'auto';
+            dragElement.style.height = 'auto';
+            originalParent.appendChild(dragElement);
+            
+            // التحقق من الإفلات
+            const dropZones = document.querySelectorAll('.drop-zone:not(.filled)');
+            let droppedInZone = null;
+            dropZones.forEach(zone => {
+                const zRect = zone.getBoundingClientRect();
+                if (
+                    e.clientX > zRect.left && e.clientX < zRect.right &&
+                    e.clientY > zRect.top && e.clientY < zRect.bottom
+                ) {
+                    droppedInZone = zone;
+                }
+                zone.classList.remove('drag-over');
+            });
+            
+            if (droppedInZone) {
+                checkMatch(droppedInZone, dragElement);
+            }
+            
+            dragElement = null;
+        }
+
+        function setupDropZones() {
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dropZones.forEach(zone => {
+                zone.addEventListener('click', () => {
+                    if (isProcessing || zone.classList.contains('filled') || !selectedWordChip) return;
+                    checkMatch(zone, selectedWordChip);
+                });
+            });
+        }
+
+        /* ============================================================
+           منطق المطابقة (Matching Logic)
+           ============================================================ */
+        function checkMatch(zone, chip) {
+            isProcessing = true;
+            const zoneAnswer = zone.closest('.sentence-card').dataset.answer;
+            const chipWord = chip.dataset.word;
+            
+            const rect = zone.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            if (zoneAnswer === chipWord) {
+                // نجاح
+                playSound('correct');
+                createExplosion(centerX, centerY, '#10b981');
+                
+                zone.textContent = chipWord;
+                zone.classList.add('filled');
+                zone.closest('.sentence-card').classList.add('matched');
+                
+                chip.classList.add('used');
+                chip.style.borderColor = 'var(--border-color)';
+                if (selectedWordChip === chip) selectedWordChip = null;
+                
+                combo++;
+                let pointsEarned = 25;
+                let isCombo = false;
+                
+                if (combo > 1) {
+                    pointsEarned = 25 * combo;
+                    isCombo = true;
+                }
+                
+                score += pointsEarned;
+                matchedCount++;
+                updateHUD();
+                
+                triggerReinforcement("أحسنت! 🌟", pointsEarned, isCombo);
+                
+                isProcessing = false;
+                
+                if (matchedCount === currentGameData.length) {
+                    clearInterval(timerInterval);
+                    setTimeout(() => {
+                        playSound('win');
+                        showWinModal();
+                    }, 1000);
+                }
+
+            } else {
+                // خطأ
+                combo = 0;
+                playSound('wrong');
+                createExplosion(centerX, centerY, '#ef4444');
+                
+                zone.classList.add('wrong');
+                document.getElementById('mainPanel').style.animation = 'shakeError 0.4s ease';
+                lives--;
+                updateHUD();
+                
+                setTimeout(() => {
+                    document.getElementById('mainPanel').style.animation = 'none';
+                    zone.classList.remove('wrong');
+                    chip.style.borderColor = 'var(--border-color)';
+                    selectedWordChip = null;
+                    isProcessing = false;
+                    
+                    if (lives <= 0) {
+                        clearInterval(timerInterval);
+                        showLoseModal();
+                    }
+                }, 800);
+            }
+        }
+
+        /* ============================================================
+           تحديث الحالة (HUD Updates)
+           ============================================================ */
+        function updateHUD() {
+            scoreDisplay.textContent = score;
+            timerDisplay.textContent = timeLeft;
+            
+            // تحديث القلوب
+            const hearts = livesContainer.querySelectorAll('.heart');
+            hearts.forEach((h, i) => {
+                if (i < lives) h.classList.remove('lost');
+                else h.classList.add('lost');
+            });
+            
+            // تحديث شريط التقدم
+            progressBar.style.width = `${(matchedCount / currentGameData.length) * 100}%`;
+            
+            // تحذير الوقت
+            if (timeLeft <= 10) {
+                document.getElementById('timerBoard').classList.add('danger');
+            } else {
+                document.getElementById('timerBoard').classList.remove('danger');
+            }
+        }
+
+        /* ============================================================
+           المؤقت (Timer)
+           ============================================================ */
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            updateHUD();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateHUD();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showLoseModal();
+                }
+            }, 1000);
+        }
+
+        /* ============================================================
+           التأثيرات (Juice & Effects)
+           ============================================================ */
+        function triggerReinforcement(text, scoreText, isCombo) {
+            flashScreen.classList.add('active');
+            setTimeout(() => flashScreen.classList.remove('active'), 100);
+            
+            const el = document.createElement('div');
+            el.className = 'reinforcement';
+            let comboHTML = isCombo ? `<span class="combo-text">Combo x${combo}! 🔥</span>` : '';
+            el.innerHTML = `${text} ${comboHTML} <span style="font-size:35px; color:var(--primary-dark); display:block;">+${scoreText}</span>`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1500);
+        }
+
+        function showWinModal() {
+            playSound('win');
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('aqdarHighScore', highScore);
+            }
+            document.getElementById('finalScoreDisplay').textContent = `النقاط: ${score}`;
+            showModal('winModal');
+        }
+
+        function showLoseModal() {
+            showModal('loseModal');
+        }
+
+        /* ============================================================
+           أدوات التحكم (Tools)
+           ============================================================ */
+        function useHint() {
+            if (isProcessing) return;
+            
+            const unmatchedZones = Array.from(document.querySelectorAll('.drop-zone')).filter(z => !z.classList.contains('filled'));
+            if (unmatchedZones.length === 0) return;
+            
+            const randomZone = unmatchedZones[Math.floor(Math.random() * unmatchedZones.length)];
+            const targetId = randomZone.dataset.id;
+            const targetWordText = randomZone.closest('.sentence-card').dataset.answer;
+            const targetChip = Array.from(wordBank.children).find(c => c.dataset.word === targetWordText && !c.classList.contains('used'));
+            
+            if (!targetChip) return;
+            
+            randomZone.style.borderColor = 'var(--accent)';
+            randomZone.style.boxShadow = '0 0 20px var(--accent-light)';
+            targetChip.style.borderColor = 'var(--accent)';
+            targetChip.style.boxShadow = '0 0 20px var(--accent-light)';
+            
+            score = Math.max(0, score - 10);
+            updateHUD();
+            playSound('wrong'); 
+            
+            setTimeout(() => {
+                randomZone.style.borderColor = '';
+                randomZone.style.boxShadow = '';
+                targetChip.style.borderColor = 'var(--border-color)';
+                targetChip.style.boxShadow = '0 6px 0 var(--border-color)';
+            }, 2000);
+        }
+
+        function toggleSound(btn) {
+            soundOn = !soundOn;
+            btn.innerHTML = soundOn ? '🔊 الصوت' : '🔇 مكتوم';
+            btn.style.opacity = soundOn ? '1' : '0.5';
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.textContent = '🌙';
+                text.textContent = 'الوضع الليلي';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.textContent = '☀️';
+                text.textContent = 'الوضع النهاري';
+            }
+        }
+
+        function showModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    </script>
+</body>
+</html>
